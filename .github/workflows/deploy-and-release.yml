@@ -66,12 +66,15 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Accept Android SDK licenses & install API 37
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "build-tools;36.0.0"
+          SDK_BIN="$(command -v sdkmanager || find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$SDK_BIN" ]; then
+            echo "sdkmanager not found under ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+            exit 1
+          fi
+          yes | "$SDK_BIN" --licenses > /dev/null || true
+          "$SDK_BIN" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "build-tools;36.0.0"
 
       - name: Restore Android signing keystore (if configured)
         if: env.HAS_KEYSTORE == 'true'
