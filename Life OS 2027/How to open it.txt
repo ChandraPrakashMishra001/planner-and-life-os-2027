@@ -1,0 +1,20 @@
+Life OS 2027
+
+Open it
+1. Unzip this folder.
+2. Double click "Life OS 2027.html". It opens in your browser.
+3. Type your first name and start.
+
+Everything you type is saved in that browser on that computer. To move it, save a backup in Settings and load it on the other one.
+
+The microphone uses your browser's own speech service, which in Chrome sends the audio to Google.
+
+Host it yourself
+Rename the file to index.html and upload it to any web host. It is just the one file.
+
+Change it
+Give the file to Claude and tell it what you want different.
+
+Photo
+Jeferson Argueta, on Unsplash:
+https://unsplash.com/photos/IE_AugDQfI4

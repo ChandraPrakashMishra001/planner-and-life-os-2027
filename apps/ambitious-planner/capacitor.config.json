@@ -1,0 +1,27 @@
+{
+  "appId": "com.planner2027.ambitious",
+  "appName": "Ambitious Planner 2027",
+  "webDir": "www",
+  "backgroundColor": "#05070b",
+  "android": {
+    "backgroundColor": "#05070b",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    },
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK",
+      "backgroundColor": "#05070b"
+    },
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 700,
+      "backgroundColor": "#05070b",
+      "showSpinner": false
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "appId": "com.planner2027.lifeos",
+  "appName": "Life OS 2027",
+  "webDir": "www",
+  "backgroundColor": "#0a0706",
+  "android": {
+    "backgroundColor": "#0a0706",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    },
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK",
+      "backgroundColor": "#0a0706"
+    },
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 700,
+      "backgroundColor": "#0a0706",
+      "showSpinner": false
+    }
+  }
+}

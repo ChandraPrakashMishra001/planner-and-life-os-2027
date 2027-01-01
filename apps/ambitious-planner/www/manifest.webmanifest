@@ -1,0 +1,33 @@
+{
+  "name": "Ambitious Planner 2027",
+  "short_name": "Planner 2027",
+  "description": "Offline-first daily & weekly planner, habit tracker, goals, focus timer, journal, and workout log with cloud sync.",
+  "id": "/?app=ambitious-planner",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05070b",
+  "theme_color": "#05070b",
+  "categories": ["productivity", "lifestyle", "health", "fitness"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

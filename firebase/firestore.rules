@@ -1,0 +1,157 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Shared Firebase project for two personal offline-first planner apps:
+//   - "Ambitious Planner 2027" (appId: 'ambitious-planner')
+//   - "Life OS 2027"           (appId: 'life-os')
+//
+// Auth providers: Google Sign-In and Email/Password.
+// Note: email_verified is intentionally NOT required so newly created
+// Email/Password accounts can sync immediately on first sign-up.
+//
+// Collection path: /users/{uid}/apps/{appId}
+//   - Parent /users/{uid} documents are intentionally unused and denied;
+//     each user stores only their own app backup documents below /apps.
+//   - Document ID ({appId}): must be 'ambitious-planner' or 'life-os'.
+//
+// Fields (exact allowlist — all 7 required, no extra fields permitted):
+//   - appId: string (required, immutable, must equal {appId} path variable)
+//   - schemaVersion: int (required, immutable, must equal 1)
+//   - dataJson: string (required, 1..950000 chars) - serialized app state JSON
+//       (client enforces <= 920000 UTF-8 bytes before upload; Firestore also
+//        enforces a hard 1 MiB total document size limit)
+//   - updatedAt: timestamp (required, must equal request.time via serverTimestamp())
+//   - updatedAtMs: int or float (required, finite positive number: > 0 and <= 4102444800000)
+//       (client epoch ms; bounded to year 2100 without a tight request.time window
+//        so offline edits made earlier can sync cleanly on reconnect)
+//   - clientId: string (required, 1..100 chars) - device/tab echo-suppression ID
+//   - itemCount: int (required, 0..100000) - snapshot item count for conflict UI
+//
+// Access patterns (verified against apps/ambitious-planner/www/cloud-sync.js):
+//   - Single-document get, onSnapshot (uses get), and set (create/update) only.
+//   - Collection list queries are NOT used and are explicitly denied.
+//   - Delete is allowed only for the owning user on their own valid app doc.
+//   - All other paths are denied by default.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated Firebase Auth user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path scoped to userId
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Restrict appId path variable to the two known planner apps
+    function isValidAppId(appId) {
+      return appId in ['ambitious-planner', 'life-os'];
+    }
+
+    // Validate that the incoming document contains all required fields
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the incoming document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string type and character length bounds
+    function isValidStringLength(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    // Validate finite positive millisecond timestamp (int or float, through 2100-01-01 UTC).
+    // Rejects negatives, 0, NaN (> 0 is false), and +Infinity (<= 4102444800000 is false).
+    function isValidUpdatedAtMs(value) {
+      return (value is int || value is float) &&
+             value > 0 &&
+             value <= 4102444800000;
+    }
+
+    // ===============================================================
+    // Domain Validator (enforced on BOTH create and update)
+    // ===============================================================
+
+    function isValidAppDocument(data, appId) {
+      let allowedFields = [
+        'appId',
+        'schemaVersion',
+        'dataJson',
+        'updatedAt',
+        'updatedAtMs',
+        'clientId',
+        'itemCount'
+      ];
+
+      return hasRequiredFields(allowedFields) &&
+             hasOnlyAllowedFields(allowedFields) &&
+             data.appId is string &&
+             data.appId == appId &&
+             isValidAppId(data.appId) &&
+             data.schemaVersion is int &&
+             data.schemaVersion == 1 &&
+             isValidStringLength(data.dataJson, 1, 950000) &&
+             data.updatedAt is timestamp &&
+             data.updatedAt == request.time &&
+             isValidUpdatedAtMs(data.updatedAtMs) &&
+             isValidStringLength(data.clientId, 1, 100) &&
+             data.itemCount is int &&
+             data.itemCount >= 0 &&
+             data.itemCount <= 100000;
+    }
+
+    // ===============================================================
+    // User App Backup Documents
+    // ===============================================================
+
+    match /users/{uid}/apps/{appId} {
+      // Allow single-document reads (get / onSnapshot) only for the owner and valid appId
+      allow get: if isOwner(uid) && isValidAppId(appId);
+
+      // Disallow collection listing — clients only access exact document paths
+      allow list: if false;
+
+      // Allow owner to create their own valid app document
+      allow create: if isOwner(uid) &&
+                       isValidAppId(appId) &&
+                       isValidAppDocument(request.resource.data, appId);
+
+      // Allow owner to update their own valid app document with immutable fields locked
+      allow update: if isOwner(uid) &&
+                       isValidAppId(appId) &&
+                       isValidAppDocument(request.resource.data, appId) &&
+                       areImmutableFieldsUnchanged(['appId', 'schemaVersion']);
+
+      // Allow owner to delete their own app backup document
+      allow delete: if isOwner(uid) && isValidAppId(appId);
+    }
+
+    // ===============================================================
+    // Default Deny All Other Paths
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

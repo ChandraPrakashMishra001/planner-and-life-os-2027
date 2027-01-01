@@ -1,0 +1,29 @@
+# Dependencies & caches
+node_modules/
+.firebase/
+.gradle/
+*.log
+firebase-debug.log
+firebase-debug.*.log
+
+# Android build outputs & local machine config
+apps/*/android/.gradle/
+apps/*/android/build/
+apps/*/android/app/build/
+apps/*/android/*/build/
+apps/*/android/capacitor-cordova-android-plugins/build/
+apps/*/android/local.properties
+apps/*/android/.idea/
+*.iml
+*.keystore
+*.jks
+
+# Large generated binaries & original zip archives
+APK/
+*.apk
+*.aab
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db

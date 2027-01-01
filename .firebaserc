@@ -1,0 +1,17 @@
+{
+  "projects": {
+    "default": "planner-and-life-os-2027"
+  },
+  "targets": {
+    "planner-and-life-os-2027": {
+      "hosting": {
+        "ambitious": [
+          "ambitious-planner-2027"
+        ],
+        "lifeos": [
+          "life-os-2027-cloud"
+        ]
+      }
+    }
+  }
+}
