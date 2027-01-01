@@ -119,8 +119,13 @@
     authMode: 'signin', // 'signin' | 'signup'
     authBusy: false,
     authError: '',
-    authNotice: ''
+    authNotice: '',
+    updateInfo: null, // { tag, url, notes }
+    updateMsg: ''
   };
+  var APP_VERSION = CFG.version || '1.0.0';
+  var REPO_SLUG = 'ChandraPrakashMishra001/planner-and-life-os-2027';
+  var APK_ASSET = CFG.appId === 'life-os' ? 'Life-OS-2027.apk' : 'Ambitious-Planner-2027.apk';
 
   var app = null, auth = null, db = null;
   var unsubSnapshot = null;
@@ -575,6 +580,7 @@
         el('button', { type: 'button', class: 'cs-btn primary', text: 'Sync now', disabled: state.syncState === 'syncing' ? 'true' : null, onclick: function () { pushNow(); } }),
         el('button', { type: 'button', class: 'cs-btn danger', text: 'Sign out', onclick: signOut })
       ]));
+      if (isNativeCapacitor()) appendUpdateSection(wrap);
       return wrap;
     }
 
@@ -619,7 +625,65 @@
     ]));
     if (state.authError) wrap.appendChild(el('p', { class: 'cs-msg err', text: state.authError }));
     if (state.authNotice) wrap.appendChild(el('p', { class: 'cs-msg ok', text: state.authNotice }));
+    if (isNativeCapacitor()) appendUpdateSection(wrap);
     return wrap;
+  }
+
+  function parseVer(v) {
+    return String(v || '').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
+  }
+  function isNewerVersion(remote, local) {
+    var a = parseVer(remote), b = parseVer(local);
+    for (var i = 0; i < 3; i++) {
+      if ((a[i] || 0) > (b[i] || 0)) return true;
+      if ((a[i] || 0) < (b[i] || 0)) return false;
+    }
+    return false;
+  }
+  function checkForApkUpdate(manual) {
+    if (!isNativeCapacitor() || !navigator.onLine) {
+      if (manual) { state.updateMsg = 'Connect to the internet to check for updates.'; refreshUI(); }
+      return;
+    }
+    var lastCheckKey = CFG.storageKey + '.lastUpdateCheck';
+    var now = Date.now();
+    if (!manual) {
+      try { if (now - (+localStorage.getItem(lastCheckKey) || 0) < 1800000) return; } catch (e) { }
+    }
+    try { localStorage.setItem(lastCheckKey, String(now)); } catch (e) { }
+    if (manual) { state.updateMsg = 'Checking GitHub Releases…'; refreshUI(); }
+    fetch('https://api.github.com/repos/' + REPO_SLUG + '/releases/latest', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (rel) {
+        var tag = rel && rel.tag_name ? rel.tag_name : '';
+        var asset = (rel && Array.isArray(rel.assets) ? rel.assets : []).find(function (a) { return a.name === APK_ASSET; });
+        var dlUrl = (asset && asset.browser_download_url) || (rel && rel.html_url) || ('https://github.com/' + REPO_SLUG + '/releases');
+        if (tag && isNewerVersion(tag, APP_VERSION)) {
+          state.updateInfo = { tag: tag, url: dlUrl };
+          state.updateMsg = 'New version ' + tag + ' is available!';
+          if (window.WP && window.WP.app && window.WP.app.toast) {
+            window.WP.app.toast('Update ' + tag + ' available — open Settings to download.');
+          }
+        } else {
+          state.updateInfo = null;
+          state.updateMsg = manual ? ('You are on the latest version (v' + APP_VERSION + ').') : '';
+        }
+        refreshUI();
+      })
+      .catch(function () {
+        if (manual) { state.updateMsg = 'Could not check for updates right now.'; refreshUI(); }
+      });
+  }
+  function appendUpdateSection(wrap) {
+    var box = el('div', { style: 'margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);' });
+    box.appendChild(el('p', { class: 'cs-msg', text: 'App version v' + APP_VERSION + (state.updateMsg ? ' · ' + state.updateMsg : '') }));
+    var row = el('div', { class: 'cs-row' });
+    if (state.updateInfo) {
+      row.appendChild(el('a', { href: state.updateInfo.url, target: '_blank', rel: 'noopener', class: 'cs-btn primary', style: 'text-decoration:none;', text: 'Download ' + state.updateInfo.tag + ' APK' }));
+    }
+    row.appendChild(el('button', { type: 'button', class: 'cs-btn', text: 'Check for updates', onclick: function () { checkForApkUpdate(true); } }));
+    box.appendChild(row);
+    wrap.appendChild(box);
   }
 
   function injectSettingsPanel() {
@@ -815,6 +879,7 @@
     }
 
     refreshUI();
+    if (isNativeCapacitor()) setTimeout(function () { checkForApkUpdate(false); }, 4000);
   }
 
   window.PLANNER_CLOUD = { open: openModal, pushNow: pushNow, state: state };

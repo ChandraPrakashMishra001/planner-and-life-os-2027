@@ -2,9 +2,23 @@
 
 Two offline-first planner applications converted from standalone single-file HTML apps into **installable Progressive Web Apps (PWAs)** and **native Android apps (Capacitor 9)** with real-time **Firebase Cloud Sync** (Google Sign-In, Email/Password, and Cloud Firestore).
 
-## Live PWAs
-- **Ambitious Planner 2027**: https://ambitious-planner-2027.web.app
-- **Life OS 2027**: https://life-os-2027-cloud.web.app
+## Downloads
+- **Android APKs**: [Latest GitHub Release](https://github.com/ChandraPrakashMishra001/planner-and-life-os-2027/releases/latest) (`Ambitious-Planner-2027.apk` & `Life-OS-2027.apk`)
+- **Ambitious Planner 2027 (PWA)**: https://ambitious-planner-2027.web.app
+- **Life OS 2027 (PWA)**: https://life-os-2027-cloud.web.app
+
+## Automatic Updates on Push (GitHub Actions)
+This repo includes [`.github/workflows/deploy-and-release.yml`](.github/workflows/deploy-and-release.yml), which builds both Android APKs on every push to `main` or `v*` tag (e.g. `v1.0.1`).
+
+To enable **automatic Firebase Hosting deploys** and **signed in-place APK releases** (matching your Google Sign-In SHA-1), add these two optional repository secrets under **GitHub → Settings → Secrets and variables → Actions**:
+1. **`ANDROID_KEYSTORE_BASE64`** — base64 of your local debug keystore so CI builds keep the exact same signature:
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.android\debug.keystore")) | Set-Clipboard
+   ```
+   *(Paste into the secret; never commit the `.keystore` file.)*
+2. **`FIREBASE_SERVICE_ACCOUNT`** — JSON key for a Firebase service account with Hosting Admin + Firebase Rules Admin permissions (from Firebase Console → Project Settings → Service accounts).
+
+Android APKs also include an in-app update checker in **Settings → Cloud sync** (`Check for updates`) that checks `releases/latest` and links directly to the new `.apk` download.
 
 ## Project Structure
 ```text

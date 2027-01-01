@@ -1,0 +1,130 @@
+name: Build, Deploy & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore:
+      - 'README.md'
+      - '.gitignore'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy-firebase:
+    name: Deploy PWAs & Firestore Rules
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    env:
+      HAS_FIREBASE_SECRET: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Firebase credentials
+        id: check
+        run: |
+          if [ "$HAS_FIREBASE_SECRET" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Set the FIREBASE_SERVICE_ACCOUNT repository secret to enable automatic Firebase Hosting & rules deploys."
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          node-version: '24'
+
+      - name: Write service account credentials
+        if: steps.check.outputs.enabled == 'true'
+        run: |
+          printf '%s' '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > "$RUNNER_TEMP/firebase-sa.json"
+
+      - name: Deploy Hosting & Firestore Rules
+        if: steps.check.outputs.enabled == 'true'
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-sa.json
+        run: |
+          npx -y firebase-tools@latest deploy --only hosting,firestore:rules --project planner-and-life-os-2027 --non-interactive
+
+  build-apks:
+    name: Build Android APKs & Update Release
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses & install API 37
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "build-tools;36.0.0"
+
+      - name: Restore Android signing keystore (if configured)
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          mkdir -p "$HOME/.android"
+          printf '%s' '${{ secrets.ANDROID_KEYSTORE_BASE64 }}' | base64 --decode > "$HOME/.android/debug.keystore"
+
+      - name: Notice if keystore secret missing
+        if: env.HAS_KEYSTORE != 'true'
+        run: |
+          echo "::warning::ANDROID_KEYSTORE_BASE64 secret is not set. APKs will be built as workflow artifacts only (not pushed to Releases) so installed apps keep matching signatures and Google Sign-In SHA-1."
+
+      - name: Build Ambitious Planner 2027 APK
+        run: |
+          cd apps/ambitious-planner
+          npm ci
+          npx cap copy android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out/Ambitious-Planner-2027.apk"
+
+      - name: Build Life OS 2027 APK
+        run: |
+          cd apps/life-os
+          npm ci
+          npx cap copy android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out/Life-OS-2027.apk"
+
+      - name: Upload APKs as workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-2027-apks
+          path: out/*.apk
+          retention-days: 14
+
+      - name: Publish / update GitHub Release (when signed with matching keystore)
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+            TITLE="Planner & Life OS 2027 ${TAG}"
+            gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TITLE" --notes "Automated release built from commit ${GITHUB_SHA::7}."
+            gh release upload "$TAG" out/Ambitious-Planner-2027.apk out/Life-OS-2027.apk --clobber
+          else
+            TAG="latest-apk"
+            gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "Latest Build (main)" --notes "Automatically rebuilt on every push to main."
+            gh release edit "$TAG" --notes "Automatically rebuilt from commit \`${GITHUB_SHA::7}\`.\n\nLive PWAs:\n- https://ambitious-planner-2027.web.app\n- https://life-os-2027-cloud.web.app"
+            gh release upload "$TAG" out/Ambitious-Planner-2027.apk out/Life-OS-2027.apk --clobber
+          fi
