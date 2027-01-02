@@ -44,12 +44,13 @@ jobs:
         run: |
           printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/firebase-sa.json"
 
-      - name: Deploy Hosting & Firestore Rules
+      - name: Deploy Hosting (and Firestore Rules when IAM permits)
         if: steps.check.outputs.enabled == 'true'
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-sa.json
         run: |
-          npx -y firebase-tools@latest deploy --only hosting,firestore:rules --project planner-and-life-os-2027 --non-interactive
+          npx -y firebase-tools@latest deploy --only hosting --project planner-and-life-os-2027 --non-interactive
+          npx -y firebase-tools@latest deploy --only firestore:rules --project planner-and-life-os-2027 --non-interactive || echo "::warning::Skipping firestore:rules auto-deploy — grant 'Service Usage Consumer' and 'Firebase Rules Admin' to the service account in IAM if you want CI to deploy rules."
 
   build-apks:
     name: Build Android APKs & Update Release
