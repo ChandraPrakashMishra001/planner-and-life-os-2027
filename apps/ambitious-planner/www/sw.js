@@ -1,11 +1,11 @@
 /* Offline-first Service Worker for Ambitious Planner 2027 */
-const CACHE = 'ambitious-planner-v5';
+const CACHE = 'ambitious-planner-v6';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './firebase-config.js',
-  './cloud-sync.js?v=4',
+  './cloud-sync.js?v=5',
   './vendor/firebase-app-compat.js',
   './vendor/firebase-auth-compat.js',
   './vendor/firebase-firestore-compat.js',
