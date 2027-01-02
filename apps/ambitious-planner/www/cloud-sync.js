@@ -123,23 +123,115 @@
     updateInfo: null, // { tag, url, notes }
     updateMsg: ''
   };
-  var APP_VERSION = CFG.version || '1.0.3';
+  var APP_VERSION = CFG.version || '1.0.4';
   var REPO_SLUG = 'ChandraPrakashMishra001/planner-and-life-os-2027';
   var APK_ASSET = CFG.appId === 'life-os' ? 'Life-OS-2027.apk' : 'Ambitious-Planner-2027.apk';
   var BG_KEY = CFG.storageKey + '.bg';
   var BACKGROUNDS = [
-    { id: 'default', label: CFG.appId === 'life-os' ? 'Fireside' : 'Aurora', thumb: null, file: null, pos: '', swatch: CFG.appId === 'life-os' ? 'linear-gradient(135deg,#120806 0%,#612008 55%,#c04312 100%)' : 'linear-gradient(135deg,#05080f 0%,#0f3530 55%,#44d99b 100%)' },
-    { id: 'guts', label: 'Guts', thumb: './backgrounds/guts-thumb.webp', file: './backgrounds/guts.webp', pos: '50% 42%' },
-    { id: 'spiderman', label: 'Spider-Man', thumb: './backgrounds/spiderman-thumb.webp', file: './backgrounds/spiderman.webp', pos: '54% 45%' },
-    { id: 'yuji', label: 'Yuji', thumb: './backgrounds/yuji-thumb.webp', file: './backgrounds/yuji.webp', pos: '50% 22%' }
+    {
+      id: 'default',
+      label: CFG.appId === 'life-os' ? 'Fireside' : 'Aurora',
+      thumb: null,
+      file: null,
+      pos: '',
+      swatch: CFG.appId === 'life-os' ? 'linear-gradient(135deg,#120806 0%,#612008 55%,#c04312 100%)' : 'linear-gradient(135deg,#05080f 0%,#0f3530 55%,#44d99b 100%)',
+      vars: null
+    },
+    {
+      id: 'guts',
+      label: 'Guts',
+      thumb: './backgrounds/guts-thumb.webp',
+      file: './backgrounds/guts.webp',
+      pos: '50% 42%',
+      themeColor: '#070405',
+      vars: {
+        '--ac': '#ff4b4b',
+        '--rgb': '255, 62, 62',
+        '--muscle': '#ff4b4b',
+        '--second': '#ff8a8a',
+        '--night': '#070405',
+        '--deep': '16, 10, 11',
+        '--ink': '#160405',
+        '--glass-bg': 'linear-gradient(180deg, rgba(255, 220, 220, .07), rgba(255, 190, 190, .018) 40%), rgba(10, 8, 9, .58)',
+        '--page-glass': 'rgba(12, 8, 9, .68)',
+        '--glass-shadow': 'inset 0 0 0 1px rgba(255, 200, 200, .11), inset 0 1px 0 rgba(255, 225, 225, .3), inset 0 1.2rem 2.2rem -1.5rem rgba(255, 62, 62, .46), 0 0 3rem -.4rem rgba(255, 45, 45, .18), 0 1.4rem 2.9rem rgba(0, 0, 0, .55)',
+        '--lit': 'inset 0 0 0 1px rgba(255, 62, 62, .48), 0 0 1.7rem rgba(255, 62, 62, .4)',
+        '--shade': 'radial-gradient(60% 55% at 50% 42%, rgba(255, 30, 30, .08), transparent 72%), linear-gradient(180deg, rgba(4, 3, 4, .4), rgba(4, 3, 4, .66))',
+        '--dimmer': 'rgba(6, 3, 4, .55)',
+        '--cs-fast-panel': 'rgba(14, 8, 9, .78)',
+        '--cs-fast-rail': 'rgba(10, 6, 7, .9)',
+        '--cs-mobile-rail': 'linear-gradient(180deg, #1c090b, #0d0506 70%)'
+      }
+    },
+    {
+      id: 'spiderman',
+      label: 'Spider-Man',
+      thumb: './backgrounds/spiderman-thumb.webp',
+      file: './backgrounds/spiderman.webp',
+      pos: '54% 45%',
+      themeColor: '#120406',
+      vars: {
+        '--ac': '#ff4a5c',
+        '--rgb': '255, 66, 86',
+        '--muscle': '#ff4a5c',
+        '--second': '#52b7ff',
+        '--night': '#120406',
+        '--deep': '28, 8, 12',
+        '--ink': '#1a0407',
+        '--glass-bg': 'linear-gradient(180deg, rgba(255, 222, 228, .09), rgba(255, 195, 205, .022) 40%), rgba(24, 6, 9, .54)',
+        '--page-glass': 'rgba(26, 7, 10, .64)',
+        '--glass-shadow': 'inset 0 0 0 1px rgba(255, 195, 208, .12), inset 0 1px 0 rgba(255, 228, 234, .34), inset 0 1.2rem 2.2rem -1.5rem rgba(255, 66, 86, .52), 0 0 3rem -.4rem rgba(255, 42, 62, .22), 0 1.4rem 2.9rem rgba(0, 0, 0, .5)',
+        '--lit': 'inset 0 0 0 1px rgba(255, 66, 86, .48), 0 0 1.7rem rgba(255, 66, 86, .4)',
+        '--shade': 'radial-gradient(58% 52% at 55% 38%, rgba(82, 183, 255, .07), transparent 65%), linear-gradient(180deg, rgba(14, 3, 5, .36), rgba(12, 3, 5, .58))',
+        '--dimmer': 'rgba(14, 3, 6, .5)',
+        '--cs-fast-panel': 'rgba(24, 7, 10, .76)',
+        '--cs-fast-rail': 'rgba(18, 5, 8, .9)',
+        '--cs-mobile-rail': 'linear-gradient(180deg, #2a0a10, #140407 70%)'
+      }
+    },
+    {
+      id: 'yuji',
+      label: 'Yuji',
+      thumb: './backgrounds/yuji-thumb.webp',
+      file: './backgrounds/yuji.webp',
+      pos: '50% 22%',
+      themeColor: '#120612',
+      vars: {
+        '--ac': '#ff4f8b',
+        '--rgb': '255, 79, 139',
+        '--muscle': '#ff4f8b',
+        '--second': '#b366ff',
+        '--night': '#120612',
+        '--deep': '28, 10, 28',
+        '--ink': '#1a0514',
+        '--glass-bg': 'linear-gradient(180deg, rgba(255, 220, 240, .085), rgba(190, 130, 255, .028) 42%), rgba(22, 8, 22, .54)',
+        '--page-glass': 'rgba(22, 8, 22, .64)',
+        '--glass-shadow': 'inset 0 0 0 1px rgba(255, 198, 232, .12), inset 0 1px 0 rgba(255, 226, 244, .34), inset 0 1.2rem 2.2rem -1.5rem rgba(255, 79, 139, .48), 0 0 3rem -.4rem rgba(179, 102, 255, .24), 0 1.4rem 2.9rem rgba(0, 0, 0, .5)',
+        '--lit': 'inset 0 0 0 1px rgba(255, 79, 139, .48), 0 0 1.7rem rgba(179, 102, 255, .42)',
+        '--shade': 'radial-gradient(65% 50% at 50% 24%, rgba(255, 50, 90, .08), transparent 68%), radial-gradient(75% 45% at 50% 90%, rgba(140, 60, 255, .14), transparent 70%), linear-gradient(180deg, rgba(12, 4, 14, .36), rgba(10, 4, 14, .58))',
+        '--dimmer': 'rgba(12, 4, 14, .5)',
+        '--cs-fast-panel': 'rgba(22, 9, 22, .76)',
+        '--cs-fast-rail': 'rgba(16, 6, 18, .9)',
+        '--cs-mobile-rail': 'linear-gradient(180deg, #280e28, #120614 70%)'
+      }
+    }
   ];
+  var THEME_KEYS = ['--ac', '--rgb', '--muscle', '--second', '--night', '--deep', '--ink', '--glass-bg', '--page-glass', '--glass-shadow', '--lit', '--shade', '--dimmer', '--cs-fast-panel', '--cs-fast-rail', '--cs-mobile-rail'];
+  var DEFAULT_THEME_COLOR = CFG.appId === 'life-os' ? '#0a0706' : '#05070b';
   function getBgId() {
     try { return localStorage.getItem(BG_KEY) || 'default'; } catch (e) { return 'default'; }
+  }
+  function retintBodies() {
+    if (!window.WP || !window.WP.app || typeof window.WP.app.lightUp !== 'function') return;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-fig]'), function (el) { el._kind = null; });
+    window.WP.app.lightUp(document);
   }
   function applyBackground(id) {
     var chosen = BACKGROUNDS.find(function (b) { return b.id === id; }) || BACKGROUNDS[0];
     var photoEl = document.getElementById('photo');
     var root = document.documentElement;
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
+    THEME_KEYS.forEach(function (k) { root.style.removeProperty(k); });
     if (chosen.id === 'default' || !chosen.file) {
       root.classList.remove('cs-custom-bg');
       if (photoEl) {
@@ -147,15 +239,22 @@
         photoEl.style.removeProperty('background-position');
         photoEl.style.removeProperty('opacity');
       }
+      if (metaTheme) metaTheme.setAttribute('content', DEFAULT_THEME_COLOR);
+      retintBodies();
       return;
     }
     root.classList.add('cs-custom-bg');
+    if (chosen.vars) {
+      Object.keys(chosen.vars).forEach(function (k) { root.style.setProperty(k, chosen.vars[k]); });
+    }
+    if (metaTheme && chosen.themeColor) metaTheme.setAttribute('content', chosen.themeColor);
     if (photoEl) {
       photoEl.style.setProperty('background-image', 'url("' + chosen.file + '")', 'important');
       photoEl.style.setProperty('background-position', chosen.pos || 'center center', 'important');
       photoEl.style.setProperty('opacity', '1', 'important');
       photoEl.classList.add('on');
     }
+    retintBodies();
   }
   function setBackground(id) {
     try { localStorage.setItem(BG_KEY, id); } catch (e) { }
@@ -211,8 +310,9 @@
       '.main > .view{flex:1 0 auto!important;}',
       'button,a,input,select,textarea,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}',
       'html.cs-fast-gpu .glass,html.cs-fast-gpu .panel.glass,html.cs-fast-gpu .rail.glass,html.cs-fast-gpu .toast,html.cs-fast-gpu .cs-dot-wrap,html.cs-fast-gpu .cs-welcome-btn,html.cs-fast-gpu .cs-modal-bg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}',
-      'html.cs-fast-gpu .panel.glass,html.cs-fast-gpu .sheet{background:rgba(10,10,14,.76)!important;}',
-      '@media (min-width:861px){html.cs-fast-gpu .rail.glass{background:rgba(10,10,14,.88)!important;}}',
+      'html.cs-fast-gpu .panel.glass,html.cs-fast-gpu .sheet{background:var(--cs-fast-panel,rgba(10,10,14,.76))!important;}',
+      '@media (min-width:861px){html.cs-fast-gpu .rail.glass{background:var(--cs-fast-rail,rgba(10,10,14,.88))!important;}}',
+      '@media (max-width:760px){html.cs-custom-bg #rail.rail{background:var(--cs-mobile-rail)!important;}}',
       'html.cs-fast-gpu .grain,html.cs-fast-gpu #embers,html.cs-fast-gpu #sky{display:none!important;}',
       'html.cs-fast-gpu .scene{contain:strict;transform:translateZ(0);}',
       'html.cs-fast-gpu .main{-webkit-overflow-scrolling:touch;}',
@@ -230,9 +330,11 @@
       '.cs-bg-label{position:absolute;left:0;right:0;bottom:0;padding:12px 9px 6px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));color:#f4f7fb;font:600 12px/1.2 system-ui,-apple-system,sans-serif;text-align:left;display:flex;align-items:center;justify-content:space-between;}',
       '.cs-bg-badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:rgba(var(--rgb,99,239,176),.9);color:#090b0f;}',
       'html.cs-custom-bg #sky,html.cs-custom-bg #embers{display:none!important;}',
-      'html.cs-custom-bg .shade{background:linear-gradient(180deg,rgba(4,4,8,.38) 0%,rgba(4,4,8,.58) 100%)!important;}',
       'html.cs-custom-bg .shade::after{display:none!important;}',
       'html.cs-custom-bg .photo{filter:none!important;background-size:cover!important;}',
+      'html.cs-custom-bg .bg-accent-sync{color:var(--ac);}',
+      'html.cs-custom-bg .cs-bg-badge{color:#fff;}',
+      'html.cs-custom-bg .panel.glass{background:var(--glass-bg);box-shadow:var(--glass-shadow);}',
       '@media (max-width:860px){.cs-dot-wrap{bottom:78px;right:10px;padding:5px 9px;font-size:11px;}.cs-footer{padding:14px 12px 18px;}}',
       '@media (display-mode:standalone){body{overscroll-behavior-y:contain;}}'
     ].join('\n');
