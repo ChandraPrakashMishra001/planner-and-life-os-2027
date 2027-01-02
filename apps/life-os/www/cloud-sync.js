@@ -123,9 +123,45 @@
     updateInfo: null, // { tag, url, notes }
     updateMsg: ''
   };
-  var APP_VERSION = CFG.version || '1.0.2';
+  var APP_VERSION = CFG.version || '1.0.3';
   var REPO_SLUG = 'ChandraPrakashMishra001/planner-and-life-os-2027';
   var APK_ASSET = CFG.appId === 'life-os' ? 'Life-OS-2027.apk' : 'Ambitious-Planner-2027.apk';
+  var BG_KEY = CFG.storageKey + '.bg';
+  var BACKGROUNDS = [
+    { id: 'default', label: CFG.appId === 'life-os' ? 'Fireside' : 'Aurora', thumb: null, file: null, pos: '', swatch: CFG.appId === 'life-os' ? 'linear-gradient(135deg,#120806 0%,#612008 55%,#c04312 100%)' : 'linear-gradient(135deg,#05080f 0%,#0f3530 55%,#44d99b 100%)' },
+    { id: 'guts', label: 'Guts', thumb: './backgrounds/guts-thumb.webp', file: './backgrounds/guts.webp', pos: '50% 42%' },
+    { id: 'spiderman', label: 'Spider-Man', thumb: './backgrounds/spiderman-thumb.webp', file: './backgrounds/spiderman.webp', pos: '54% 45%' },
+    { id: 'yuji', label: 'Yuji', thumb: './backgrounds/yuji-thumb.webp', file: './backgrounds/yuji.webp', pos: '50% 22%' }
+  ];
+  function getBgId() {
+    try { return localStorage.getItem(BG_KEY) || 'default'; } catch (e) { return 'default'; }
+  }
+  function applyBackground(id) {
+    var chosen = BACKGROUNDS.find(function (b) { return b.id === id; }) || BACKGROUNDS[0];
+    var photoEl = document.getElementById('photo');
+    var root = document.documentElement;
+    if (chosen.id === 'default' || !chosen.file) {
+      root.classList.remove('cs-custom-bg');
+      if (photoEl) {
+        photoEl.style.removeProperty('background-image');
+        photoEl.style.removeProperty('background-position');
+        photoEl.style.removeProperty('opacity');
+      }
+      return;
+    }
+    root.classList.add('cs-custom-bg');
+    if (photoEl) {
+      photoEl.style.setProperty('background-image', 'url("' + chosen.file + '")', 'important');
+      photoEl.style.setProperty('background-position', chosen.pos || 'center center', 'important');
+      photoEl.style.setProperty('opacity', '1', 'important');
+      photoEl.classList.add('on');
+    }
+  }
+  function setBackground(id) {
+    try { localStorage.setItem(BG_KEY, id); } catch (e) { }
+    applyBackground(id);
+    injectBgPanel();
+  }
 
   var app = null, auth = null, db = null;
   var unsubSnapshot = null;
@@ -186,6 +222,17 @@
       '.cs-modal-bg{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;}',
       '.cs-modal{width:100%;max-width:420px;max-height:90vh;overflow:auto;padding:20px;border-radius:20px;background:rgba(16,18,22,.92);border:1px solid rgba(255,255,255,.16);color:#f4f7fb;box-shadow:0 20px 60px rgba(0,0,0,.55);font-family:system-ui,-apple-system,sans-serif;}',
       '.cs-modal h2{margin:0 0 6px;font-size:19px;}',
+      '.cs-bg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;}',
+      '.cs-bg-card{position:relative;padding:0;border:2px solid rgba(255,255,255,.14);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.35);cursor:pointer;aspect-ratio:16/9;transition:border-color .18s,box-shadow .18s,transform .15s;}',
+      '.cs-bg-card:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.35);}',
+      '.cs-bg-card[aria-pressed="true"]{border-color:rgba(var(--rgb,99,239,176),.95);box-shadow:0 0 14px rgba(var(--rgb,99,239,176),.42);}',
+      '.cs-bg-thumb{width:100%;height:100%;object-fit:cover;display:block;}',
+      '.cs-bg-label{position:absolute;left:0;right:0;bottom:0;padding:12px 9px 6px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));color:#f4f7fb;font:600 12px/1.2 system-ui,-apple-system,sans-serif;text-align:left;display:flex;align-items:center;justify-content:space-between;}',
+      '.cs-bg-badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:rgba(var(--rgb,99,239,176),.9);color:#090b0f;}',
+      'html.cs-custom-bg #sky,html.cs-custom-bg #embers{display:none!important;}',
+      'html.cs-custom-bg .shade{background:linear-gradient(180deg,rgba(4,4,8,.38) 0%,rgba(4,4,8,.58) 100%)!important;}',
+      'html.cs-custom-bg .shade::after{display:none!important;}',
+      'html.cs-custom-bg .photo{filter:none!important;background-size:cover!important;}',
       '@media (max-width:860px){.cs-dot-wrap{bottom:78px;right:10px;padding:5px 9px;font-size:11px;}.cs-footer{padding:14px 12px 18px;}}',
       '@media (display-mode:standalone){body{overscroll-behavior-y:contain;}}'
     ].join('\n');
@@ -686,9 +733,42 @@
     wrap.appendChild(box);
   }
 
+  function injectBgPanel() {
+    var dataSection = document.querySelector('section[aria-label="Your data"]');
+    if (!dataSection) return;
+    var active = getBgId();
+    var grid = el('div', { class: 'cs-bg-grid', role: 'group', 'aria-label': 'Background options' }, BACKGROUNDS.map(function (b) {
+      var isOn = b.id === active;
+      var media = b.thumb
+        ? el('img', { src: b.thumb, class: 'cs-bg-thumb', alt: b.label, loading: 'lazy' })
+        : el('div', { class: 'cs-bg-thumb', style: 'background:' + b.swatch });
+      return el('button', {
+        type: 'button',
+        class: 'cs-bg-card',
+        'aria-pressed': String(isOn),
+        onclick: function () { setBackground(b.id); }
+      }, [
+        media,
+        el('div', { class: 'cs-bg-label' }, [
+          el('span', { text: b.label }),
+          isOn ? el('span', { class: 'cs-bg-badge', text: 'On' }) : null
+        ])
+      ]);
+    }));
+    var existing = document.getElementById('cs-bg-panel');
+    var panel = el('section', { id: 'cs-bg-panel', class: 'panel glass lens', 'aria-label': 'Background' }, [
+      el('h2', { text: 'Background' }),
+      el('p', { class: 'cs-msg', text: 'Choose a wallpaper for this device.' }),
+      grid
+    ]);
+    if (existing) existing.replaceWith(panel);
+    else dataSection.parentNode.insertBefore(panel, dataSection);
+  }
+
   function injectSettingsPanel() {
     var dataSection = document.querySelector('section[aria-label="Your data"]');
     if (!dataSection) return;
+    injectBgPanel();
     var existing = document.getElementById('cs-settings-panel');
     var panel = el('section', { id: 'cs-settings-panel', class: 'panel glass lens', 'aria-label': 'Cloud sync' }, [
       el('h2', { text: 'Cloud sync' }),
@@ -818,6 +898,7 @@
     var fastGpu = isNativeCapacitor() || /Android/i.test(navigator.userAgent);
     if (fastGpu) document.documentElement.classList.add('cs-fast-gpu');
     injectStyles();
+    applyBackground(getBgId());
 
     // Scoped, coalesced observers (never observe document.body mutations from our own pill/footer!)
     var uiTimer = null;
@@ -827,6 +908,7 @@
         uiTimer = null;
         var dataSection = document.querySelector('section[aria-label="Your data"]');
         if (dataSection && !document.getElementById('cs-settings-panel')) injectSettingsPanel();
+        else if (dataSection && !document.getElementById('cs-bg-panel')) injectBgPanel();
         ensureFooter();
         updateStatusPill();
       }, 60);

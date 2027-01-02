@@ -1,11 +1,17 @@
 /* Offline-first Service Worker for Ambitious Planner 2027 */
-const CACHE = 'ambitious-planner-v6';
+const CACHE = 'ambitious-planner-v7';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './firebase-config.js',
-  './cloud-sync.js?v=5',
+  './cloud-sync.js?v=6',
+  './backgrounds/guts.webp',
+  './backgrounds/guts-thumb.webp',
+  './backgrounds/spiderman.webp',
+  './backgrounds/spiderman-thumb.webp',
+  './backgrounds/yuji.webp',
+  './backgrounds/yuji-thumb.webp',
   './vendor/firebase-app-compat.js',
   './vendor/firebase-auth-compat.js',
   './vendor/firebase-firestore-compat.js',
@@ -36,10 +42,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Never intercept cross-origin Firebase/Auth/Firestore API traffic or auth handlers
   if (url.origin !== self.location.origin || url.pathname.startsWith('/__/')) return;
 
-  // Network-first for HTML navigation, cloud-sync.js, and firebase-config.js so updates land immediately
   const isFresh = req.mode === 'navigate' || url.pathname.endsWith('/cloud-sync.js') || url.pathname.endsWith('/firebase-config.js');
   if (isFresh) {
     event.respondWith(

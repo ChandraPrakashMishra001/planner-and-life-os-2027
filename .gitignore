@@ -18,11 +18,12 @@ apps/*/android/.idea/
 *.keystore
 *.jks
 
-# Large generated binaries & original zip archives
+# Large generated binaries, original zip archives & raw unoptimized wallpaper sources
 APK/
 *.apk
 *.aab
 *.zip
+public/
 
 # OS files
 .DS_Store
