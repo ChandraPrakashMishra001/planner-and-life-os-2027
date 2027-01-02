@@ -39,8 +39,10 @@ jobs:
 
       - name: Write service account credentials
         if: steps.check.outputs.enabled == 'true'
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          printf '%s' '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > "$RUNNER_TEMP/firebase-sa.json"
+          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/firebase-sa.json"
 
       - name: Deploy Hosting & Firestore Rules
         if: steps.check.outputs.enabled == 'true'
@@ -78,9 +80,11 @@ jobs:
 
       - name: Restore Android signing keystore (if configured)
         if: env.HAS_KEYSTORE == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           mkdir -p "$HOME/.android"
-          printf '%s' '${{ secrets.ANDROID_KEYSTORE_BASE64 }}' | base64 --decode > "$HOME/.android/debug.keystore"
+          printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 --decode > "$HOME/.android/debug.keystore"
 
       - name: Notice if keystore secret missing
         if: env.HAS_KEYSTORE != 'true'

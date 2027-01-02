@@ -123,7 +123,7 @@
     updateInfo: null, // { tag, url, notes }
     updateMsg: ''
   };
-  var APP_VERSION = CFG.version || '1.0.0';
+  var APP_VERSION = CFG.version || '1.0.1';
   var REPO_SLUG = 'ChandraPrakashMishra001/planner-and-life-os-2027';
   var APK_ASSET = CFG.appId === 'life-os' ? 'Life-OS-2027.apk' : 'Ambitious-Planner-2027.apk';
 

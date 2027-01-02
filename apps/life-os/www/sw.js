@@ -1,11 +1,11 @@
 /* Offline-first Service Worker for Life OS 2027 */
-const CACHE = 'life-os-v4';
+const CACHE = 'life-os-v5';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './firebase-config.js',
-  './cloud-sync.js?v=3',
+  './cloud-sync.js?v=4',
   './vendor/firebase-app-compat.js',
   './vendor/firebase-auth-compat.js',
   './vendor/firebase-firestore-compat.js',
